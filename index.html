@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoang Dang Vinh — Graphic Designer / Video Editor</title>
+<meta name="description" content="Portfolio của Hoàng Đăng Vinh — Graphic Designer / Video Editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,400&display=swap" rel="stylesheet">
+<style>
+/* Ngôn ngữ hình ảnh: nền đen, ánh sáng xanh, kính mờ. Motion: hiện từ mờ sang nét, chậm và mượt, không nảy. */
+:root{
+  --bg:#04060c; --ink:#f5f8ff; --mute:#8b96ad; --line:rgba(255,255,255,.12);
+  --blue:#1456ff; --accent:#3b8cff; --sky:#9fceff;
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+em{font-family:"Fraunces",serif;font-style:italic;font-weight:400}
+html[data-lang="vi"] .en, html[data-lang="en"] .vi{display:none!important}
+section{position:relative;isolation:isolate}
+.w,.ch{display:inline-block}
+.label{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;align-items:center}
+.label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.h2{font-size:clamp(1.9rem,4.2vw,4rem);line-height:1.08;font-weight:600;letter-spacing:-.035em;margin-top:22px;max-width:18ch}
+.h2 em{letter-spacing:-.01em;color:var(--sky)}
+
+/* màn mở đầu */
+#loader{position:fixed;inset:0;background:#000;z-index:100;display:grid;place-items:center}
+.lbox{width:min(70vw,320px);text-align:center}
+.lw{font-size:13px;letter-spacing:.24em;text-transform:uppercase}
+.lb{height:1px;background:rgba(255,255,255,.18);margin:18px 0 12px}
+.lb i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#dfeeff);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 14px var(--accent)}
+.ln{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* thanh trên */
+#bar{position:fixed;top:0;left:0;height:2px;width:100%;background:linear-gradient(90deg,var(--blue),#dfeeff);transform-origin:0 50%;transform:scaleX(0);z-index:60;box-shadow:0 0 12px var(--accent)}
+#top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);color:#fff;pointer-events:none;transition:color .3s}
+#top>*{pointer-events:auto}
+body.onlight #top{color:#060a14}
+/* logo: dựng lại wordmark "Port✦folio" anh gửi bằng chữ và vector cho nét */
+.logo{display:flex;flex-direction:column;font-weight:600;font-size:20px;line-height:.84;letter-spacing:-.055em}
+.logo span{display:flex;align-items:flex-start}
+.logo span+span{padding-left:.6em}
+.logo svg{width:.62em;height:.62em;margin:-.04em 0 0 .06em;fill:var(--accent);filter:drop-shadow(0 0 6px var(--accent))}
+.lang{display:flex;gap:4px;font-size:13px;font-weight:600}
+.lang button{background:none;border:1px solid transparent;color:inherit;font:inherit;padding:4px 10px;border-radius:99px;cursor:pointer;opacity:.5}
+.lang button.on{opacity:1;border-color:currentColor}
+
+/* thanh chọn nội dung: kính mờ */
+#dock{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 24px);background:rgba(18,24,38,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.5),inset 0 0 24px rgba(59,140,255,.14)}
+#dock .in{position:relative;display:flex;overflow-x:auto;scrollbar-width:none}
+#dock .in::-webkit-scrollbar{display:none}
+#dock a{position:relative;z-index:1;white-space:nowrap;color:#fff;opacity:.62;font-size:13px;font-weight:500;padding:9px 15px;border-radius:99px;transition:opacity .3s,color .3s}
+#dock a:hover{opacity:1}
+#dock a.on{opacity:1;color:#000}
+#pill{position:absolute;top:0;left:0;height:100%;width:0;background:#fff;border-radius:99px;transition:transform .6s cubic-bezier(.6,0,.1,1),width .6s cubic-bezier(.6,0,.1,1)}
+
+/* ánh sáng theo chuột */
+.glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(59,140,255,.2) 0%,transparent 62%);mix-blend-mode:screen;pointer-events:none;z-index:40;opacity:0;transition:opacity .6s}
+.glow.show{opacity:1}
+
+/* vòng cung sáng (ánh sáng quét) */
+.arc{position:absolute;width:130vmax;height:130vmax;border-radius:50%;right:-55vmax;top:-85vmax;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 28% 72%,rgba(20,86,255,.22),transparent 55%);
+  box-shadow:inset 9vmax -9vmax 14vmax -5vmax rgba(20,86,255,.9),inset 2.2vmax -2.2vmax 4.5vmax -1vmax rgba(120,185,255,.85),inset .5vmax -.5vmax 1.2vmax 0 rgba(235,245,255,.8),0 0 9vmax rgba(20,86,255,.3)}
+.arc.b{right:auto;left:50%;top:auto;bottom:-118vmax;translate:-50% 0;
+  background:radial-gradient(circle at 50% 12%,rgba(20,86,255,.25),transparent 45%);
+  box-shadow:inset 0 9vmax 14vmax -5vmax rgba(20,86,255,.9),inset 0 2.2vmax 4.5vmax -1vmax rgba(120,185,255,.85),inset 0 .5vmax 1.2vmax 0 rgba(235,245,255,.8),0 0 9vmax rgba(20,86,255,.3)}
+
+/* hero */
+#hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:150px var(--pad) clamp(64px,9vh,110px);overflow:hidden}
+.haze{position:absolute;width:60vmax;height:60vmax;left:-22vmax;bottom:-30vmax;border-radius:50%;background:radial-gradient(circle,rgba(20,86,255,.32) 0%,transparent 62%);z-index:-1;animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(7vmax,-5vmax) scale(1.2)}}
+.cue{position:absolute;left:var(--pad);top:104px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#c5d2ea;display:flex;gap:10px;align-items:center}
+.cue b{width:44px;height:1px;background:linear-gradient(90deg,transparent,#fff);display:block;animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%{transform:translateX(-12px);opacity:0}50%{opacity:1}100%{transform:translateX(12px);opacity:0}}
+.name{font-weight:600;font-size:clamp(3.1rem,13.2vw,14.5rem);line-height:.94;letter-spacing:-.055em}
+.name .ln2{display:block;white-space:nowrap}
+.name .ln2:nth-child(2){color:var(--sky)}
+.hero-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:clamp(20px,3vw,40px);flex-wrap:wrap}
+.role{font-size:clamp(1.25rem,2.6vw,2.2rem);font-family:"Fraunces",serif;font-style:italic}
+.hero-meta p{max-width:34ch;color:#c5d2ea;font-size:15px}
+
+.eyebrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:clamp(.9rem,1.1vw,1rem);margin-bottom:clamp(22px,3vw,40px)}
+.eyebrow b{font-weight:600}
+.eyebrow span{font-family:"Fraunces",serif;font-style:italic;color:#c5d2ea}
+.headline{font-size:clamp(1.9rem,4.8vw,4.6rem);font-weight:600;letter-spacing:-.04em;line-height:1.12}
+.sub{max-width:46ch;color:#c5d2ea;font-size:clamp(.95rem,1.15vw,1.08rem);line-height:1.65;margin-top:clamp(22px,2.6vw,36px)}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:clamp(36px,5vw,64px);padding-top:20px;border-top:1px solid var(--line);max-width:760px}
+.chips li{font-size:13px;color:#aab5cb;display:flex;align-items:center;gap:9px}
+.chips li::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.strengths{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,44px);margin-top:clamp(80px,11vw,170px)}
+.strengths article{border-top:1px solid rgba(255,255,255,.22);padding-top:18px}
+.strengths i{font-style:normal;font-size:12px;letter-spacing:.16em;color:var(--sky)}
+.strengths h3{font-size:clamp(1.05rem,1.35vw,1.25rem);font-weight:600;letter-spacing:-.015em;margin:clamp(28px,4vw,56px) 0 10px}
+.strengths p{font-size:14px;line-height:1.65;color:#8b96ad;max-width:28ch}
+@media (max-width:1000px){.strengths{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.strengths{grid-template-columns:1fr}}
+
+.heroproof{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px;margin-top:clamp(36px,5vw,60px)}
+.heroproof .go{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#000;border-radius:99px;padding:13px 16px 13px 24px;font-size:14px;font-weight:600}
+.heroproof .go i{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--accent)}
+.heroproof small{display:block;font-size:12px;color:#8b96ad;margin-bottom:2px}
+.heroproof b{font-size:15px;font-weight:600}
+.todo{display:inline-block;font-style:normal;font-size:11px;font-weight:500;letter-spacing:.04em;color:#ffd08a;border:1px dashed rgba(255,208,138,.6);border-radius:6px;padding:2px 8px;vertical-align:middle}
+.stats .todo{display:table;margin-top:8px}
+.stats b.blank{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:rgba(255,255,255,.28)}
+#cases{padding:clamp(120px,17vw,250px) var(--pad)}
+.caselist{display:grid;gap:clamp(40px,6vw,90px);margin-top:clamp(64px,9vw,130px)}
+.caselist article{border-top:1px solid rgba(255,255,255,.22);padding-top:22px}
+.caselist h3{font-size:clamp(1.1rem,1.6vw,1.4rem);font-weight:600;display:flex;gap:14px;align-items:center}
+.caselist dl{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,60px);margin-top:clamp(28px,4vw,56px)}
+.caselist dt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky);margin-bottom:10px}
+.caselist dd{font-size:14px;line-height:1.65;color:#aab5cb;max-width:32ch}
+.caselist dd.blank{color:#6f7a90;font-style:italic}
+#studio{padding:clamp(120px,17vw,250px) var(--pad) clamp(60px,8vw,120px)}
+.lead2{max-width:42ch;margin-top:32px;font-size:clamp(.95rem,1.15vw,1.08rem);line-height:1.65;color:#aab5cb}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,44px);margin-top:clamp(64px,9vw,130px)}
+.tiles .ph{aspect-ratio:4/3}
+.tiles figcaption{font-size:13px;color:var(--mute);margin-top:12px}
+#poster{padding-top:clamp(120px,17vw,250px)}
+.result{margin-top:clamp(56px,7vw,100px);font-size:14px;max-width:60ch;opacity:.9;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+#ai .todo{color:#fff;border-color:rgba(255,255,255,.7)}
+.cv{display:inline-flex;align-items:center;gap:14px;margin-top:28px;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:12px 22px;font-size:14px;font-weight:600}
+@media (max-width:760px){.caselist dl{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}}
+
+/* dải chữ */
+.mq{overflow:hidden;white-space:nowrap;padding:clamp(16px,1.9vw,26px) 0;background:#f3f6fb;color:#060a14;transition:background .5s,color .5s;position:relative;z-index:3}
+.mq .tr{display:inline-flex;font-size:clamp(.95rem,1.5vw,1.35rem);font-weight:600;letter-spacing:.14em;text-transform:uppercase;animation:mq 46s linear infinite;will-change:transform}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mq span{padding:0 clamp(16px,2vw,30px);transition:color .3s;display:inline-flex;align-items:center;gap:clamp(32px,4vw,60px)}
+.mq span::after{content:"✦";font-size:.8em;color:var(--blue);transition:color .5s}
+.mq span:hover{color:var(--blue)}
+.mq:hover{background:var(--blue);color:#fff}
+.mq:hover span::after,.mq:hover span:hover{color:var(--sky)}
+.mq.inv{background:var(--blue);color:#fff}
+.mq.inv span::after{color:var(--sky)}
+.mq.inv span:hover{color:var(--sky)}
+.mq.inv:hover{background:#f3f6fb;color:#060a14}
+.mq.inv:hover span::after,.mq.inv:hover span:hover{color:var(--blue)}
+
+/* giới thiệu */
+#about{padding:clamp(120px,17vw,250px) var(--pad) clamp(90px,12vw,170px)}
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:clamp(32px,8vw,130px);margin-top:clamp(40px,5vw,72px)}
+.portrait{aspect-ratio:3/4;border-radius:22px;background:linear-gradient(160deg,#0b2fa0,#3b8cff 60%,#bfe0ff);border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 0 60px rgba(255,255,255,.18),0 30px 80px rgba(20,86,255,.25);display:grid;place-items:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:16px}
+.say{font-size:clamp(1.2rem,2vw,1.85rem);line-height:1.45;font-weight:500;letter-spacing:-.015em;max-width:30ch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:clamp(56px,8vw,120px);border-top:1px solid var(--line);padding-top:28px;max-width:640px}
+.stats b{display:block;font-size:clamp(1.8rem,3.2vw,2.8rem);margin-bottom:8px;font-weight:600;letter-spacing:-.04em;line-height:1;background:linear-gradient(180deg,#fff,var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:13px;color:var(--mute)}
+
+/* đoạn dẫn chuyện */
+.bridge{min-height:110svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14vh var(--pad);position:relative;isolation:isolate;overflow:hidden}
+.orb{position:absolute;left:50%;top:50%;width:min(96vw,980px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(20,86,255,.6) 0%,rgba(20,86,255,.2) 34%,transparent 64%)}
+.chap{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);font-weight:500}
+.bt{font-size:clamp(1.7rem,3.6vw,3.3rem);font-weight:600;letter-spacing:-.035em;line-height:1.2;margin-top:28px;max-width:20ch}
+.pill{display:inline-block;color:#fff;padding:.02em .3em .1em;border-radius:.34em;border:1px solid rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.05));box-shadow:inset 0 0 22px rgba(159,206,255,.45),0 0 40px rgba(59,140,255,.35);letter-spacing:-.01em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bridge p{max-width:40ch;color:#aab5cb;margin-top:32px;font-size:clamp(.95rem,1.1vw,1.05rem);line-height:1.65}
+
+/* poster */
+#poster{padding:clamp(60px,8vw,120px) clamp(20px,11vw,200px) clamp(140px,18vw,260px)}
+.posters{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,4vw,64px);margin-top:clamp(64px,9vw,140px);align-items:start}
+.posters figure:nth-child(2){margin-top:14vw}
+.posters figcaption{font-size:13px;color:var(--mute);margin-top:10px}
+.ph{aspect-ratio:1;border-radius:18px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:18px;color:#fff;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(255,255,255,.14);will-change:transform}
+.posters .ph{aspect-ratio:3/4}
+.ph::before{content:attr(data-n);position:absolute;right:16px;top:6px;font-size:13px;font-weight:500;letter-spacing:.12em;opacity:.7;line-height:1;top:18px;right:18px}
+.ph::after{content:"";position:absolute;inset:0;background:radial-gradient(42% 42% at var(--mx,50%) var(--my,50%),rgba(255,255,255,.34),transparent 70%);opacity:0;transition:opacity .5s;pointer-events:none}
+.ph:hover::after{opacity:1}
+.g1{background:linear-gradient(140deg,#071a52,#3b8cff)}.g2{background:linear-gradient(140deg,#1456ff,#bfe0ff)}
+.g3{background:linear-gradient(140deg,#000,#1456ff)}.g4{background:linear-gradient(140deg,#0b2fa0,#8ec5ff)}
+.g5{background:linear-gradient(140deg,#0a1230,#2f7dff)}.g6{background:linear-gradient(140deg,#3b8cff,#e9f2ff)}
+
+/* thương hiệu */
+.brandwrap{padding:clamp(40px,6vw,90px) var(--pad) clamp(150px,19vw,280px)}
+.brands ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin-top:32px;border-top:1px solid var(--line)}
+.brands li{padding:clamp(28px,4vw,56px) clamp(12px,2vw,28px) clamp(28px,4vw,56px) 0;border-right:1px solid var(--line)}
+.brands li+li{padding-left:clamp(12px,2vw,28px)}
+.brands li:last-child{border-right:0}
+.brands b{display:block;font-size:clamp(1.5rem,3vw,2.7rem);font-weight:600;letter-spacing:-.045em;line-height:1.05;background:linear-gradient(180deg,#fff 30%,var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brands small{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.brands p{font-size:13px;color:var(--mute);margin-top:28px}
+
+/* video */
+#video{height:100svh;background:#000;overflow:hidden}
+#video .intro{position:absolute;inset:0;padding:clamp(90px,12vh,140px) var(--pad);display:flex;flex-direction:column;justify-content:space-between}
+.reel{position:absolute;inset:0;background:radial-gradient(circle at 28% 26%,#8ec5ff 0%,#1456ff 30%,#06163f 68%,#000 100%);display:grid;place-items:center;clip-path:inset(34% 30% 26% 30% round 26px)}
+.reel .big{font-size:clamp(2.6rem,10vw,10rem);font-weight:600;letter-spacing:-.055em;opacity:.18;white-space:nowrap}
+.types{position:absolute;left:var(--pad);right:var(--pad);bottom:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.types div{border-top:1px solid rgba(255,255,255,.35);padding-top:12px}
+.types b{display:block;font-size:clamp(1rem,1.4vw,1.2rem);font-weight:500;margin-bottom:4px}
+.types span{font-size:13px;opacity:.75}
+
+/* tấm nền mở rộng: E-commerce (trắng) và AI (gradient xanh) */
+.panel{will-change:clip-path}
+#ecom{--ink:#060a14;--mute:#5a6478;--sky:#1456ff;--line:#d9e0ec;background:#f3f6fb;color:var(--ink);height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#ecom .head{padding:0 var(--pad);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:clamp(32px,6vh,70px)}
+#ecom .count{font-family:"Fraunces",serif;font-style:italic;font-size:clamp(1rem,2vw,1.5rem);color:var(--mute)}
+.track{display:flex;gap:clamp(20px,4vw,64px);padding:0 var(--pad);width:max-content;will-change:transform}
+.card{width:min(44vh,66vw);flex:none}
+.card h3{font-size:15px;font-weight:600;margin-top:18px}
+.card p{font-size:13px;color:var(--mute)}
+#ecom .ph{border-color:rgba(6,10,20,.08);box-shadow:0 24px 60px rgba(20,86,255,.18)}
+
+#ai{padding:clamp(120px,17vw,250px) var(--pad);background:linear-gradient(180deg,#0b2fa0 0%,#1456ff 58%,#4d9bff 100%)}
+#ai .label{color:rgba(255,255,255,.8)}
+#ai .label::before{background:#fff;box-shadow:0 0 12px #fff}
+#ai .h2 em{color:#fff}
+#ai .lead{max-width:42ch;margin-top:32px;font-size:clamp(.95rem,1.15vw,1.08rem);line-height:1.65;opacity:.88}
+.flow{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,44px);margin-top:clamp(80px,11vw,160px)}
+.flow .rail{position:absolute;left:0;right:0;top:27px;height:1px;background:rgba(255,255,255,.25)}
+.flow .rail i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 14px #fff}
+.flow .rail b{position:absolute;top:-4px;left:0;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#fff;box-shadow:0 0 18px 5px rgba(255,255,255,.7);animation:travel 3.6s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes travel{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+.step{position:relative}
+.step .dot{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 18px rgba(255,255,255,.35);display:grid;place-items:center;font-weight:600;font-size:18px}
+.step h3{font-size:clamp(1.05rem,1.35vw,1.25rem);font-weight:600;margin:28px 0 8px}
+.step p{font-size:14px;line-height:1.6;opacity:.82;max-width:24ch}
+
+/* nhìn nhanh */
+#exp{padding:clamp(120px,17vw,250px) var(--pad)}
+.tl{position:relative;margin-top:clamp(64px,9vw,130px)}
+.tl .v{position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line)}
+.tl .v i{display:block;width:100%;height:100%;background:linear-gradient(180deg,#fff,var(--accent));transform:scaleY(0);transform-origin:50% 0;box-shadow:0 0 12px var(--accent)}
+.row{display:grid;grid-template-columns:minmax(110px,.6fr) 2fr 2fr;gap:clamp(20px,4vw,60px);padding:clamp(30px,3.6vw,48px) 0 clamp(30px,3.6vw,48px) 32px;border-bottom:1px solid var(--line);position:relative}
+.row::before{content:"";position:absolute;left:-4px;top:clamp(38px,4.2vw,56px);width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 14px 3px var(--accent)}
+.row .y{font-family:"Fraunces",serif;font-style:italic;font-size:1rem;color:var(--mute)}
+.row h3{font-size:clamp(1.1rem,1.6vw,1.4rem);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.row small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.row p{font-size:14px;line-height:1.65;color:#8b96ad;max-width:44ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(48px,6vw,80px)}
+.tools span{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);border-radius:99px;padding:8px 16px;font-size:13px;font-weight:500}
+
+/* liên hệ */
+#contact{background:#000;padding:clamp(90px,14vw,180px) 0 80px;overflow:hidden;text-align:center;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#contact .label{justify-content:center}
+.cta{font-size:clamp(2rem,5.6vw,5.4rem);font-weight:600;letter-spacing:-.04em;line-height:1.08;margin:36px var(--pad) 48px}
+.cta em{color:var(--sky);letter-spacing:-.02em}
+.mail{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#000;padding:18px 30px;border-radius:99px;font-weight:600;font-size:clamp(.9rem,1.1vw,1rem);box-shadow:0 0 50px rgba(59,140,255,.5);will-change:transform}
+.mail i{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.foot{margin-top:60px;font-size:13px;color:var(--mute);padding:0 var(--pad)}
+
+@media (max-width:1100px){#dock{top:62px}}
+@media (max-width:760px){
+  .about-grid{grid-template-columns:1fr}
+  .portrait{max-width:220px}
+  .posters{grid-template-columns:repeat(2,1fr)}
+  .posters figure:nth-child(3){display:none}
+  .brands ul{grid-template-columns:1fr}
+  .brands li,.brands li+li{padding:18px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .flow{grid-template-columns:1fr 1fr;row-gap:40px}
+  .flow .rail{display:none}
+  .row{grid-template-columns:1fr;gap:6px}
+  .types{grid-template-columns:1fr;bottom:40px;gap:10px}
+  .reel{clip-path:inset(36% 10% 30% 10% round 20px)}
+  #dock a{padding:9px 12px}
+  .cue{top:128px}
+}
+@media (prefers-reduced-motion:reduce){.haze,.cue b,.flow .rail b{animation:none}}
+
+/* ===== cảnh chuyển tối sang sáng + hai dải sản phẩm ===== */
+.whead,.lanes{position:relative;z-index:2}
+.whead{padding:0 var(--pad);display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.whead .h2{margin-top:14px;max-width:none;font-size:clamp(1.5rem,3.2vw,3rem)}
+.lanes{display:flex;flex-direction:column;gap:clamp(12px,2vh,20px)}
+.lane{display:flex;gap:clamp(12px,1.6vw,20px);width:max-content;will-change:transform}
+.lane .ph{height:clamp(130px,26vh,270px);flex:none;border-radius:20px;border-color:rgba(6,10,20,.08);box-shadow:0 18px 44px rgba(20,86,255,.16);letter-spacing:.06em;text-transform:none;font-size:13px;font-weight:500}
+.a11{aspect-ratio:1}.a169{aspect-ratio:16/9}.a45{aspect-ratio:4/5}.a916{aspect-ratio:9/16}
+.portrait{padding:0;overflow:hidden}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:grayscale(1) contrast(1.05)}
+/* services */
+#web{padding:clamp(120px,17vw,250px) var(--pad) clamp(90px,12vw,170px);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,100px);align-items:center}
+.browser{border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);overflow:hidden;box-shadow:0 40px 100px rgba(20,86,255,.3)}
+.barx{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.barx i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}
+.barx span{margin-left:14px;flex:1;font-size:12px;color:var(--mute);background:rgba(255,255,255,.06);border-radius:99px;padding:5px 14px}
+.view{aspect-ratio:16/10;overflow:hidden;position:relative}
+.page{position:absolute;inset:0 0 auto 0;height:190%;display:flex;flex-direction:column;gap:12px;padding:14px;will-change:transform}
+.page div{border-radius:12px;flex:none}
+#studio{overflow:hidden}
+.spot{position:absolute;left:50%;top:-34vmax;width:96vmax;height:76vmax;translate:-50% 0;z-index:-1;pointer-events:none;transform-origin:50% 0;background:radial-gradient(ellipse at 50% 0,rgba(235,245,255,.3),rgba(59,140,255,.15) 40%,transparent 68%)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:500;letter-spacing:.16em;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 11px;margin-left:8px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 10px #ff4d4d;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.row .tools{margin-top:0}
+@media (max-width:760px){
+  .whead p{display:none}
+  #web{grid-template-columns:1fr}
+  .portrait{max-width:240px}
+}
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}}
+
+/* ===== sửa theo ghi chú: vòng cung làm cảnh chuyển, services dạng danh sách, số nhảy ===== */
+#hero{height:100svh}
+.arc .fill{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#f3f6fb 84%,rgba(243,246,251,0) 100%);opacity:0}
+#work{--ink:#060a14;--mute:#5a6478;--sky:#1456ff;--line:#d9e0ec;position:absolute;inset:0;z-index:2;color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,4vh,44px);padding-top:64px;pointer-events:none}
+#hero.lit #work{pointer-events:auto}
+#hero.lit .hero-in{pointer-events:none}
+#services{padding:clamp(120px,17vw,250px) var(--pad) clamp(60px,8vw,120px)}
+#services .h2{max-width:20ch}
+.svc{list-style:none;margin-top:clamp(56px,8vw,120px);border-bottom:1px solid var(--line)}
+.svc a{display:grid;grid-template-columns:3.2em minmax(0,1.15fr) minmax(0,1fr) 44px;align-items:center;gap:clamp(12px,2vw,32px);padding:clamp(22px,2.8vw,40px) 0;border-top:1px solid var(--line);position:relative;transition:padding .5s cubic-bezier(.2,.7,.2,1)}
+.svc a::before{content:"";position:absolute;inset:0 calc(var(--pad)*-1);background:linear-gradient(90deg,rgba(20,86,255,.55),rgba(20,86,255,0) 78%);opacity:0;transition:opacity .5s;z-index:-1}
+.svc i{font-style:normal;font-size:13px;letter-spacing:.12em;color:var(--sky)}
+.svc b{font-size:clamp(1.5rem,3.4vw,3.2rem);font-weight:600;letter-spacing:-.035em;line-height:1.1;transition:color .4s}
+.svc a>span{font-size:14px;line-height:1.55;color:var(--mute);transition:color .4s}
+.svc u{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;text-decoration:none;transition:background .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.svc u::before{content:"↓";font-size:16px}
+.svc a:hover{padding-left:clamp(10px,1.6vw,26px)}
+.svc a:hover::before{opacity:1}
+.svc a:hover b{color:var(--sky)}
+.svc a:hover>span{color:#fff}
+.svc a:hover u{background:#fff;color:#000;transform:rotate(-45deg)}
+.stats b.roll{background:none;color:#fff;display:flex;height:1em;overflow:hidden}
+.stats b.roll.q{color:rgba(255,255,255,.3)}
+.roll .col{display:block;will-change:transform}
+.roll .col i{display:block;height:1em;line-height:1;font-style:normal}
+@media (max-width:760px){
+  .svc a{grid-template-columns:2.4em 1fr 36px;row-gap:6px}
+  .svc a>span{grid-column:2/3;grid-row:2}
+  .svc u{width:36px;height:36px;grid-row:1/3;grid-column:3}
+}
+@media (prefers-reduced-motion:reduce){.mq .tr{animation:none}}
+
+/* ===== sản phẩm thật: ảnh trong khung, trang xem từng dự án, xem lớn ===== */
+button{font:inherit;color:inherit}
+.shot{padding:0;border:1px solid rgba(255,255,255,.14);background:#0d1424;cursor:pointer;text-align:left}
+.card .shot,.posters .shot{width:100%}
+#work .shot,#ecom .shot{border:0;background:#e4eaf5}
+.reel .big{visibility:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.more{position:absolute;left:12px;bottom:12px;background:rgba(6,10,20,.72);color:#fff;border-radius:99px;padding:6px 13px;font-size:13px;letter-spacing:0;text-transform:none}
+.cv.all{background:none;color:#fff;cursor:pointer;margin-top:clamp(56px,8vw,110px)}
+.vids{position:absolute;inset:84px var(--pad) 150px;display:flex;justify-content:center;align-items:center;gap:clamp(10px,3vw,48px)}
+.vids button{position:relative;height:88%;max-width:29%;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:clamp(12px,1.6vw,22px);overflow:hidden;background:#06163f;cursor:pointer;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.vids button:nth-child(2){height:100%;max-width:38%}
+.vids video{display:block;width:100%;height:100%;object-fit:cover}
+.vids i{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:rgba(4,6,12,.6);display:grid;place-items:center}
+.vids i::before{content:"";border-left:11px solid #fff;border-block:7px solid transparent;margin-left:3px}
+dialog{border:0;color:var(--ink);background:var(--bg);width:100vw;height:100dvh;max-width:none;max-height:none;overscroll-behavior:contain}
+dialog::backdrop{background:#04060c}
+#gal{overflow-y:auto;padding:0 var(--pad) 80px}
+.gh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;background:var(--bg);font-weight:600}
+.x{flex:none;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(18,24,38,.7);color:#fff;cursor:pointer}
+#gal h2{font-size:clamp(1.9rem,4.2vw,3.6rem);line-height:1.1;letter-spacing:-.035em;font-weight:600;margin-top:24px}
+#gal .d{max-width:52ch;color:#aab5cb;margin:16px 0 36px}
+.gg{columns:3;column-gap:16px}
+.gg button{display:block;width:100%;padding:0;border:0;background:#0d1424;border-radius:14px;overflow:hidden;margin-bottom:16px;break-inside:avoid;cursor:pointer}
+.gg img{display:block;width:100%;height:auto}
+#big{overflow:hidden}
+#big[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#big .s{display:grid;place-items:center;min-height:0;padding:14px}
+#big .s>*{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:10px}
+#big .b{display:flex;justify-content:center;align-items:center;gap:10px;padding:10px 14px calc(16px + env(safe-area-inset-bottom))}
+#big .b span{min-width:64px;text-align:center;font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+@media (max-width:760px){.gg{columns:2;column-gap:10px}.gg button{margin-bottom:10px;border-radius:10px}.vids{inset:110px 16px 250px;gap:8px}.vids button,.vids button:nth-child(2){height:auto;width:31%;max-width:none}.vids button:nth-child(2){width:38%}.vids i{width:28px;height:28px;right:6px;bottom:6px}.lane .ph{border-radius:14px}}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="lbox"><div class="lw">Hoang Dang Vinh</div><div class="lb"><i></i></div><div class="ln"><span id="ln">0</span> %</div></div></div>
+<div id="bar"></div>
+<div class="glow" aria-hidden="true"></div>
+
+<header id="top">
+  <a class="logo" href="#hero" data-go="hero" aria-label="Portfolio"><span>Port<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C52 38 62 48 100 50 62 52 52 62 50 100 48 62 38 52 0 50 38 48 48 38 50 0Z"/></svg></span><span>folio</span></a>
+  <div class="lang"><button data-l="vi" class="on">VI</button><button data-l="en">EN</button></div>
+</header>
+
+<nav id="dock" aria-label="Chọn nội dung"><div class="in">
+  <span id="pill"></span>
+  <a href="#hero" data-go="hero"><span class="vi">Mở đầu</span><span class="en">Intro</span></a>
+  <a href="#work" data-go="work"><span class="vi">Sản phẩm</span><span class="en">Work</span></a>
+  <a href="#about" data-go="about"><span class="vi">Về mình</span><span class="en">About</span></a>
+  <a href="#services" data-go="services">Services</a>
+  <a href="#ai" data-go="ai">AI Workflow</a>
+  <a href="#exp" data-go="exp"><span class="vi">Kinh nghiệm</span><span class="en">Experience</span></a>
+  <a href="#contact" data-go="contact"><span class="vi">Liên hệ</span><span class="en">Contact</span></a>
+</div></nav>
+
+<main>
+<section id="hero" data-light>
+  <div class="arc" aria-hidden="true"><i class="fill"></i></div><div class="haze" aria-hidden="true"></div>
+  <div class="cue"><b></b><span class="vi">Lướt xuống</span><span class="en">Scroll</span></div>
+  <div class="hero-in">
+    <div class="eyebrow"><b>Hoang Dang Vinh</b><span>Graphic Designer / Video Editor</span></div>
+    <h1 class="headline"><span class="vi">Thiết kế để bán được hàng,<br>không chỉ để <em class="pill">đẹp</em></span><span class="en">Design made to sell,<br>not just to look <em class="pill">good</em></span></h1>
+    <p class="sub"><span class="vi">Mình là designer hiểu Marketing &amp; E-commerce: làm hình và video để kéo traffic (CTR), tăng chuyển đổi (CR) và dựng hình ảnh thương hiệu chuyên nghiệp.</span><span class="en">I'm a designer who gets Marketing &amp; E-commerce: visuals and video that drive traffic (CTR), lift conversion (CR) and build a professional brand image.</span></p>
+    <div class="heroproof">
+      <a class="go" href="#work" data-go="work"><span class="vi">Xem work</span><span class="en">See the work</span><i></i></a>
+      <div><small><span class="vi">Đã thực hiện sản phẩm cho</span><span class="en">Delivered work for</span></small><b>Toshiba · Ariel · Viettel</b></div>
+    </div>
+  </div>
+  <div id="work">
+  <div class="whead">
+    <div>
+      <div class="label"><span class="vi">Sản phẩm đã làm</span><span class="en">Selected work</span></div>
+      <h2 class="h2"><span class="vi">Nhìn nhanh <em>những gì mình làm</em></span><span class="en">A quick look <em>at what I make</em></span></h2>
+    </div>
+  </div>
+  <div class="lanes">
+    <div class="lane"><div class="ph shot" data-case="bf" data-id="237" style="aspect-ratio:1200/1200"><img src="assets/work/s/237.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="poster" data-id="17" style="aspect-ratio:1050/1400"><img src="assets/work/s/17.webp" width="1050" height="1400" alt="" decoding="async"></div><div class="ph shot" data-case="info" data-id="322" style="aspect-ratio:1400/1400"><img src="assets/work/s/322.webp" width="1400" height="1400" alt="" decoding="async"></div><div class="ph shot" data-case="banner" data-id="201" style="aspect-ratio:1200/518"><img src="assets/work/s/201.webp" width="1200" height="518" alt="" decoding="async"></div><div class="ph shot" data-case="clara" data-id="282" style="aspect-ratio:1200/1200"><img src="assets/work/s/282.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="mau" data-id="324" style="aspect-ratio:1200/1200"><img src="assets/work/s/324.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="poster" data-id="16" style="aspect-ratio:1200/1400"><img src="assets/work/s/16.webp" width="1200" height="1400" alt="" decoding="async"></div><div class="ph shot" data-case="clara" data-id="286" style="aspect-ratio:1200/1200"><img src="assets/work/s/286.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="gong" data-id="43" style="aspect-ratio:1200/1200"><img src="assets/work/s/43.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="bf" data-id="234" style="aspect-ratio:933/1400"><img src="assets/work/s/234.webp" width="933" height="1400" alt="" decoding="async"></div></div>
+    <div class="lane"><div class="ph shot" data-case="info" data-id="318" style="aspect-ratio:1400/1400"><img src="assets/work/s/318.webp" width="1400" height="1400" alt="" decoding="async"></div><div class="ph shot" data-case="poster" data-id="9" style="aspect-ratio:1050/1400"><img src="assets/work/s/9.webp" width="1050" height="1400" alt="" decoding="async"></div><div class="ph shot" data-case="mau" data-id="325" style="aspect-ratio:1200/1200"><img src="assets/work/s/325.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="bf" data-id="235" style="aspect-ratio:1200/518"><img src="assets/work/s/235.webp" width="1200" height="518" alt="" decoding="async"></div><div class="ph shot" data-case="clara" data-id="304" style="aspect-ratio:1200/1200"><img src="assets/work/s/304.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="care" data-id="60" style="aspect-ratio:1200/1200"><img src="assets/work/s/60.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="care" data-id="126" style="aspect-ratio:1164/1400"><img src="assets/work/s/126.webp" width="1164" height="1400" alt="" decoding="async"></div><div class="ph shot" data-case="bf" data-id="239" style="aspect-ratio:1200/1200"><img src="assets/work/s/239.webp" width="1200" height="1200" alt="" decoding="async"></div><div class="ph shot" data-case="banner" data-id="195" style="aspect-ratio:1200/500"><img src="assets/work/s/195.webp" width="1200" height="500" alt="" decoding="async"></div><div class="ph shot" data-case="poster" data-id="5" style="aspect-ratio:1050/1400"><img src="assets/work/s/5.webp" width="1050" height="1400" alt="" decoding="async"></div></div>
+  </div>
+  </div>
+</section>
+
+<div class="mq inv"><div class="tr">
+  <span>Thumbnail</span><span>Key Visual</span><span>Poster</span><span>Motion Graphic</span><span>Short Video</span><span>Livestream</span><span>AI Workflow</span><span>Shopee</span><span>TikTok Shop</span>
+  <span>Thumbnail</span><span>Key Visual</span><span>Poster</span><span>Motion Graphic</span><span>Short Video</span><span>Livestream</span><span>AI Workflow</span><span>Shopee</span><span>TikTok Shop</span>
+</div></div>
+
+<section id="about">
+  <div class="label" data-rise><span class="vi">01 — Về mình</span><span class="en">01 — About me</span></div>
+  <div class="about-grid">
+    <div class="portrait" data-rise><img src="assets/chan-dung.jpg" alt="Hoang Dang Vinh"></div>
+    <div>
+      <p class="say vi">Mình là Vinh, Graphic Designer / Video Editor. Mình không chỉ tập trung vào hình ảnh, mà nhìn vai trò của designer như một phần của marketing. Mình đặc biệt hứng thú với e-commerce, nơi thiết kế tác động trực tiếp đến hành vi khách hàng và doanh số.</p>
+      <p class="say en">I'm Vinh, a Graphic Designer / Video Editor. I don't focus on visuals alone: I see the designer's role as part of marketing. I'm especially drawn to e-commerce, where design directly shapes customer behaviour and revenue.</p>
+      <div class="stats" data-rise>
+        <div><b data-count="3" data-suf="+">3+</b><span class="vi">năm kinh nghiệm</span><span class="en">years of experience</span></div>
+        <div><b data-count="3">3</b><span class="vi">thương hiệu lớn: Toshiba, Ariel, Viettel</span><span class="en">major brands: Toshiba, Ariel, Viettel</span></div>
+        <div><b class="blank" data-count="?">?</b><span class="vi">thumbnail mỗi tháng</span><span class="en">thumbnails a month</span><i class="todo">Cần anh điền</i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="label" data-rise><span class="vi">02 — Mình làm được gì</span><span class="en">02 — What I do</span></div>
+  <h2 class="h2" data-blur><span class="vi">Từ buổi chụp đến lúc lên sàn, <em>một mình làm hết</em></span><span class="en">From the shoot to the storefront, <em>all in one person</em></span></h2>
+  <ul class="svc">
+    <li data-rise><a href="#ecom" data-go="ecom"><i>01</i><b>Designer</b><span><span class="vi">Thumbnail, key visual, poster, banner</span><span class="en">Thumbnails, key visuals, posters, banners</span></span><u></u></a></li>
+    <li data-rise><a href="#video" data-go="video"><i>02</i><b>Video &amp; Motion Graphic</b><span><span class="vi">Video sản phẩm, motion graphic, video ngắn</span><span class="en">Product video, motion graphics, short-form</span></span><u></u></a></li>
+    <li data-rise><a href="#web" data-go="web"><i>03</i><b>Web</b><span><span class="vi">UX/UI, trang giới thiệu</span><span class="en">UX/UI, landing pages</span></span><u></u></a></li>
+    <li data-rise><a href="#studio" data-go="studio"><i>04</i><b>Studio &amp; Livestream</b><span><span class="vi">Setup ánh sáng, chụp sản phẩm, vận hành livestream</span><span class="en">Lighting setup, product photography, livestream operation</span></span><u></u></a></li>
+  </ul>
+</section>
+
+<section id="ecom" class="panel" data-light>
+  <div class="head">
+    <div>
+      <div class="label">Service 01 — Designer</div>
+      <h2 class="h2">Thumbnail <em>&amp; Key Visual</em></h2>
+    </div>
+    <div class="count"><span id="ec">01</span> / 07</div>
+  </div>
+  <div class="track">
+    <article class="card"><button class="ph shot" data-case="bf" aria-label="Black Friday 2025"><img src="assets/work/s/237.webp" width="1200" height="1200" alt="" decoding="async"><span class="more">20 <span class="vi">hình</span><span class="en">images</span></span></button><h3>Black Friday 2025</h3><p>Banner · Thumbnail · Shopee, TikTok Shop</p></article>
+    <article class="card"><button class="ph shot" data-case="clara" aria-label="Clara Lens"><img src="assets/work/s/282.webp" width="1200" height="1200" alt="" decoding="async"><span class="more">14 <span class="vi">hình</span><span class="en">images</span></span></button><h3>Clara Lens</h3><p><span class="vi">Hình ảnh gian hàng</span><span class="en">Storefront visuals</span></p></article>
+    <article class="card"><button class="ph shot" data-case="info" aria-label="Infographic lens trong suốt"><img src="assets/work/s/322.webp" width="1400" height="1400" alt="" decoding="async"><span class="more">11 <span class="vi">hình</span><span class="en">images</span></span></button><h3>Infographic lens trong suốt</h3><p><span class="vi">Ảnh thông tin sản phẩm</span><span class="en">Product infographics</span></p></article>
+    <article class="card"><button class="ph shot" data-case="mau" aria-label="Thẻ màu lens"><img src="assets/work/s/324.webp" width="1200" height="1200" alt="" decoding="async"><span class="more">9 <span class="vi">hình</span><span class="en">images</span></span></button><h3>Thẻ màu lens</h3><p><span class="vi">Ảnh phân loại biến thể</span><span class="en">Variant images</span></p></article>
+    <article class="card"><button class="ph shot" data-case="care" aria-label="Thumbnail sản phẩm"><img src="assets/work/s/60.webp" width="1200" height="1200" alt="" decoding="async"><span class="more">7 <span class="vi">hình</span><span class="en">images</span></span></button><h3>Thumbnail sản phẩm</h3><p><span class="vi">Lens trong suốt · Nước ngâm · Nhỏ mắt</span><span class="en">Clear lenses · Solutions · Eye drops</span></p></article>
+    <article class="card"><button class="ph shot" data-case="banner" aria-label="Banner sàn"><img src="assets/work/s/2.webp" width="1200" height="1200" alt="" decoding="async"><span class="more">7 <span class="vi">hình</span><span class="en">images</span></span></button><h3>Banner sàn</h3><p><span class="vi">Khuyến mãi · Voucher · Ảnh bìa</span><span class="en">Promotions · Vouchers · Covers</span></p></article>
+    <article class="card"><button class="ph shot" data-case="gong" aria-label="Campaign gọng kính"><img src="assets/work/s/35.webp" width="1200" height="1200" alt="" decoding="async"><span class="more">3 <span class="vi">hình</span><span class="en">images</span></span></button><h3>Campaign gọng kính</h3><p><span class="vi">Social post · Black Friday</span><span class="en">Social posts · Black Friday</span></p></article>
+  </div>
+</section>
+
+<section id="poster">
+  <div class="label" data-rise>Designer — Poster &amp; Banner</div>
+  <h2 class="h2" data-blur>Poster <em><span class="vi">có chủ đích</span><span class="en">with intent</span></em></h2>
+  <div class="posters">
+    <figure data-par="-60"><button class="ph shot" data-case="poster" data-id="17" aria-label="Miễn phí thử lens"><img src="assets/work/s/17.webp" width="1050" height="1400" alt="" decoding="async"></button><figcaption><span class="vi">Miễn phí thử lens</span><span class="en">Free lens trial</span></figcaption></figure>
+    <figure data-par="-160"><button class="ph shot" data-case="poster" data-id="16" aria-label="Sale cuối năm"><img src="assets/work/s/16.webp" width="1200" height="1400" alt="" decoding="async"></button><figcaption><span class="vi">Sale cuối năm</span><span class="en">Year-end sale</span></figcaption></figure>
+    <figure data-par="-100"><button class="ph shot" data-case="poster" data-id="9" aria-label="Mùa lễ hội"><img src="assets/work/s/9.webp" width="1050" height="1400" alt="" decoding="async"></button><figcaption><span class="vi">Mùa lễ hội</span><span class="en">Holiday season</span></figcaption></figure>
+  </div>
+  <button class="cv all" data-case="poster"><span class="vi">Xem cả 8 poster</span><span class="en">See all 8 posters</span></button>
+</section>
+
+<div class="bridge"><i class="orb"></i>
+  <div class="chap" data-rise>Service 02 — Video &amp; Motion Graphic</div>
+  <div class="bt" data-blur><span class="vi">Dựng video cho <em class="pill">thương hiệu lớn</em></span><span class="en">Video for <em class="pill">major brands</em></span></div>
+  <p data-rise><span class="vi">Dựng video cho Toshiba, vận hành livestream và key visual cho Ariel, banner livestream cho Viettel.</span><span class="en">Video editing for Toshiba, livestream operation and key visuals for Ariel, livestream banners for Viettel.</span></p>
+</div>
+
+<div class="brandwrap">
+  <div class="brands">
+    <div class="label" data-rise><span class="vi">Thương hiệu đã thực hiện sản phẩm</span><span class="en">Brands I've delivered work for</span></div>
+    <ul>
+      <li data-rise><b>Toshiba</b><small><span class="vi">Dựng video</span><span class="en">Video editing</span></small></li>
+      <li data-rise><b>Ariel</b><small><span class="vi">Vận hành livestream · Key visual</span><span class="en">Livestream operation · Key visual</span></small></li>
+      <li data-rise><b>Viettel</b><small><span class="vi">Banner livestream</span><span class="en">Livestream banners</span></small></li>
+    </ul>
+    <p data-rise><span class="vi">Thực hiện trong giai đoạn làm việc tại Media Agency, 2024 — 2025.</span><span class="en">Delivered while working at a media agency, 2024 — 2025.</span></p>
+  </div>
+</div>
+
+<section id="video">
+  <div class="intro">
+    <div class="label">Service 02 — Video &amp; Motion Graphic</div>
+    <h2 class="h2">Video <em>&amp; Motion</em></h2>
+  </div>
+  <div class="reel">
+    <div class="big">Motion</div>
+    <div class="vids"><button data-video="cpas-1day" aria-label="CPAS · Seed 1 Day Pure" style="aspect-ratio:1/2"><video src="assets/video/cpas-1day.mp4" poster="assets/video/cpas-1day.jpg" muted loop playsinline preload="none"></video><i></i></button><button data-video="noel" aria-label="Motion Graphic · Noel 2026" style="aspect-ratio:9/16"><video src="assets/video/noel.mp4" poster="assets/video/noel.jpg" muted loop playsinline preload="none"></video><i></i></button><button data-video="cpas-monthly" aria-label="CPAS · Seed Monthly Pure" style="aspect-ratio:1/2"><video src="assets/video/cpas-monthly.mp4" poster="assets/video/cpas-monthly.jpg" muted loop playsinline preload="none"></video><i></i></button></div>
+    <div class="types">
+      <div><b>Motion Graphic</b><span class="vi">Ảnh sản phẩm tĩnh thành chuyển động</span><span class="en">Still product shots brought to life</span></div>
+      <div><b>Short-form</b><span>Shorts, Reels, TikTok</span></div>
+      <div><b>Event &amp; Recap</b><span class="vi">Team building, wedding, sự kiện</span><span class="en">Team building, wedding, events</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="web">
+  <div>
+    <div class="label" data-rise>Service 03 — Web</div>
+    <h2 class="h2" data-blur>Web <em><span class="vi">nghĩ cho người dùng</span><span class="en">built around the user</span></em></h2>
+    <p class="lead2" data-rise><span class="vi">Mình học Google UX Design (2024): research, wireframe, prototype, usability test. Trang portfolio này mình tự dựng cùng AI.</span><span class="en">I completed Google UX Design (2024): research, wireframing, prototyping, usability testing. I built this portfolio myself, with AI.</span></p>
+    <p class="result" data-rise><i class="todo">Cần anh thêm dự án web</i></p>
+  </div>
+  <div class="browser" data-rise>
+    <div class="barx"><i></i><i></i><i></i><span>hoangdangvinh.id.vn</span></div>
+    <div class="view"><div class="page">
+      <div class="g3" style="height:46%"></div><div class="g1" style="height:22%"></div><div class="g4" style="height:30%"></div><div class="g5" style="height:26%"></div><div class="g2" style="height:34%"></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="studio">
+  <i class="spot" aria-hidden="true"></i>
+  <div class="label" data-rise>Service 04 — Studio &amp; Livestream <b class="live">LIVE</b></div>
+  <h2 class="h2" data-blur><span class="vi">Tự tay làm <em>từ khâu chụp</em></span><span class="en">Hands-on <em>from the shoot</em></span></h2>
+  <p class="lead2" data-rise><span class="vi">Setup ánh sáng, chụp ảnh sản phẩm, vận hành hình ảnh và kỹ thuật livestream.</span><span class="en">Lighting setup, product photography, livestream visuals and technical operation.</span></p>
+  <div class="tiles">
+    <figure data-rise><div class="ph g3" data-n="01"><span class="vi">Chờ ảnh hậu trường</span><span class="en">Behind the scenes</span></div><figcaption><span class="vi">Setup ánh sáng</span><span class="en">Lighting setup</span></figcaption></figure>
+    <figure data-rise><div class="ph g4" data-n="02"><span class="vi">Chờ ảnh sản phẩm</span><span class="en">Product shot</span></div><figcaption><span class="vi">Chụp ảnh sản phẩm</span><span class="en">Product photography</span></figcaption></figure>
+    <figure data-rise><div class="ph g5" data-n="03"><span class="vi">Chờ ảnh livestream</span><span class="en">Livestream</span></div><figcaption><span class="vi">Vận hành livestream</span><span class="en">Livestream operation</span></figcaption></figure>
+  </div>
+</section>
+
+<div class="bridge"><i class="orb"></i>
+  <div class="chap" data-rise><span class="vi">Cách mình làm việc</span><span class="en">How I work</span></div>
+  <div class="bt" data-blur><span class="vi">Việc lặp lại, mình <em class="pill">dạy AI làm</em></span><span class="en">Repetitive work? I <em class="pill">teach AI to do it</em></span></div>
+  <p data-rise><span class="vi">Mình xây quy trình để máy lo phần hàng loạt, còn mình lo phần cần con mắt người làm nghề.</span><span class="en">I build workflows so machines handle the bulk while I handle what needs a designer's eye.</span></p>
+</div>
+
+<section id="ai" class="panel">
+  <div class="label" data-rise><span class="vi">03 — AI Workflow</span><span class="en">03 — AI Workflow</span></div>
+  <h2 class="h2" data-blur><span class="vi">Designer <em>biết tự động hoá</em></span><span class="en">A designer <em>who automates</em></span></h2>
+  <p class="lead" data-rise><span class="vi">Mình tự xây quy trình AI cho những việc lặp lại, để dành thời gian cho phần cần con mắt người làm nghề.</span><span class="en">I build my own AI workflows for repetitive tasks, keeping my time for the parts that need a designer's eye.</span></p>
+  <div class="flow">
+    <div class="rail"><i></i><b></b></div>
+    <div class="step" data-rise><div class="dot">1</div><h3>Brief</h3><p><span class="vi">Nhận plan khuyến mãi hoặc brief nội dung.</span><span class="en">Take in the promo plan or content brief.</span></p></div>
+    <div class="step" data-rise><div class="dot">2</div><h3><span class="vi">AI phân tích</span><span class="en">AI analysis</span></h3><p><span class="vi">Tự tra sản phẩm, asset, logo theo kênh.</span><span class="en">Looks up products, assets and channel logos.</span></p></div>
+    <div class="step" data-rise><div class="dot">3</div><h3><span class="vi">Dựng file</span><span class="en">Build</span></h3><p><span class="vi">Dựng PSD hoặc timeline video, sửa hàng loạt.</span><span class="en">Builds the PSD or video timeline, edits in batches.</span></p></div>
+    <div class="step" data-rise><div class="dot">4</div><h3><span class="vi">Duyệt &amp; xuất</span><span class="en">Review &amp; export</span></h3><p><span class="vi">Mình duyệt bằng mắt, chỉnh tay rồi xuất file.</span><span class="en">I review by eye, refine by hand, then export.</span></p></div>
+  </div>
+  <p class="result" data-rise><i class="todo">Cần anh điền</i><span class="vi">Kết quả đo được, ví dụ thời gian làm một bộ thumbnail trước và sau khi có quy trình.</span><span class="en">A measurable result, e.g. time per thumbnail set before and after the workflow.</span></p>
+</section>
+
+<div class="mq"><div class="tr">
+  <span>Photoshop</span><span>Illustrator</span><span>After Effects</span><span>Premiere Pro</span><span>CapCut</span><span>Claude Code</span>
+  <span>Photoshop</span><span>Illustrator</span><span>After Effects</span><span>Premiere Pro</span><span>CapCut</span><span>Claude Code</span>
+</div></div>
+
+<section id="exp">
+  <div class="label" data-rise><span class="vi">04 — Kinh nghiệm</span><span class="en">04 — Experience</span></div>
+  <h2 class="h2" data-blur><span class="vi">Nhìn nhanh <em>cả hành trình</em></span><span class="en">The journey <em>at a glance</em></span></h2>
+  <div class="tl">
+    <div class="v"><i></i></div>
+    <div class="row" data-rise><div class="y">2025 — <span class="vi">nay</span><span class="en">now</span></div><div><h3>Graphic Designer</h3><small>Lens Optic Co., Ltd · Full-time</small></div><p><span class="vi">Thiết kế ấn phẩm e-commerce, hình ảnh livestream, hỗ trợ kỹ thuật livestream.</span><span class="en">E-commerce materials, livestream visuals, livestream technical setup.</span></p></div>
+    <div class="row" data-rise><div class="y">2024 — 2025</div><div><h3>Video Editor</h3><small>Media Agency · Full-time</small></div><p><span class="vi">Dựng video cho Toshiba, vận hành livestream và key visual cho Ariel, banner livestream cho Viettel; team building, wedding, recap sự kiện.</span><span class="en">Video editing for Toshiba, livestream operation and key visuals for Ariel, livestream banners for Viettel; team building, weddings, event recaps.</span></p></div>
+    <div class="row" data-rise><div class="y">2022 — <span class="vi">nay</span><span class="en">now</span></div><div><h3>Freelance</h3><small>Video Editor · Graphic Design</small></div><p><span class="vi">Shorts, Reels, video YouTube và TikTok; xây dựng thương hiệu, poster, banner, social post, standee, brochure.</span><span class="en">Shorts, Reels, YouTube and TikTok videos; branding, posters, banners, social posts, standees, brochures.</span></p></div>
+    <div class="row" data-rise><div class="y">2020 — 2025</div><div><h3><span class="vi">Học vấn</span><span class="en">Education</span></h3><small>FPT College · Google UX Design · Brand Camp</small></div><p><span class="vi">2020 Graphic Design (FPT College) · 2023 Motion Graphics, Branding · 2024 Google UX Design Certificate · 2025 Brand Camp: Marketing, E-commerce, Business.</span><span class="en">2020 Graphic Design (FPT College) · 2023 Motion Graphics, Branding · 2024 Google UX Design Certificate · 2025 Brand Camp: Marketing, E-commerce, Business.</span></p></div>
+    <div class="row" data-rise><div class="y"><span class="vi">Mỗi ngày</span><span class="en">Every day</span></div><div><h3><span class="vi">Công cụ</span><span class="en">Tools</span></h3><small><span class="vi">Dùng để làm nghề</span><span class="en">What I work with</span></small></div><div class="tools"><span>Photoshop</span><span>Illustrator</span><span>After Effects</span><span>Premiere Pro</span><span>CapCut</span><span>Claude Code</span></div></div>
+  </div>
+  <div class="cv" data-rise><span><span class="vi">Tải CV (PDF)</span><span class="en">Download CV (PDF)</span></span><i class="todo">Chờ file CV</i></div>
+</section>
+
+<section id="contact">
+  <div class="arc b" aria-hidden="true"></div>
+  <div class="label" data-rise><span class="vi">05 — Liên hệ</span><span class="en">05 — Contact</span></div>
+  <div class="cta" data-blur><span class="vi">Cùng làm <em>việc nhé</em></span><span class="en">Let's work <em>together</em></span></div>
+  <a class="mail" data-rise href="mailto:Hoangdangvinh2002@gmail.com"><i></i>Hoangdangvinh2002@gmail.com</a>
+  <p class="foot">© 2026 Hoang Dang Vinh · hoangdangvinh.id.vn</p>
+</section>
+</main>
+
+<dialog id="gal" aria-labelledby="gt"><div class="gh"><span id="gn"></span><button class="x"><span class="vi">Đóng</span><span class="en">Close</span></button></div><h2 id="gt"></h2><p class="d"></p><div class="gg"></div></dialog>
+<dialog id="big" aria-label="Xem lớn"><div class="s"></div><div class="b"><button class="x" data-step="-1" aria-label="Trước / Previous">←</button><span></span><button class="x" data-step="1" aria-label="Sau / Next">→</button><button class="x" data-close><span class="vi">Đóng</span><span class="en">Close</span></button></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollToPlugin.min.js"></script>
+<script>
+(function(){
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const loader=$('#loader');
+if(!window.gsap){ loader.remove(); return; } // thư viện không tải được: nội dung vẫn hiện đủ
+gsap.registerPlugin(ScrollTrigger,ScrollToPlugin);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce;
+const EASE='power3.out', BLUR='blur(14px)';
+
+/* tách chữ thành từng từ / từng ký tự, giữ nguyên viên kính */
+function split(el){
+  const out=[], tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), nodes=[];
+  while(tw.nextNode()) nodes.push(tw.currentNode);
+  nodes.forEach(n=>{
+    if(!n.textContent.trim()||n.parentElement.closest('.pill')) return;
+    const f=document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach(t=>{
+      if(!t) return;
+      if(/^\s+$/.test(t)) f.append(' ');
+      else{const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s);out.push(s)}
+    });
+    n.replaceWith(f);
+  });
+  $$('.pill',el).forEach(p=>out.push(p));
+  return out.sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_PRECEDING?1:-1);
+}
+$$('[data-chars]').forEach(el=>{
+  el.innerHTML=[...el.textContent].map(c=>c===' '?'<span class="ch">&nbsp;</span>':'<span class="ch">'+c+'</span>').join('');
+});
+
+/* mở đầu: thanh sáng chạy, rồi mọi thứ hiện từ mờ sang nét */
+const cnt={v:0};
+const intro=gsap.timeline({defaults:{ease:EASE}});
+intro.to(cnt,{v:100,duration:reduce?.2:1.4,ease:'power2.inOut',onUpdate:()=>{$('#ln').textContent=Math.round(cnt.v);gsap.set('.lb i',{scaleX:cnt.v/100})}})
+  .to(loader,{opacity:0,filter:'blur(18px)',duration:.8,ease:'power2.inOut',onStart:()=>{loader.style.pointerEvents='none'}})
+  .from('.arc:not(.b)',{opacity:0,scale:.82,rotate:-14,duration:2.4},'-=.5')
+  .from('.eyebrow',{opacity:0,filter:'blur(10px)',y:18,duration:1,clearProps:'filter'},'-=2')
+  .from(split($('.headline')),{opacity:0,filter:BLUR,yPercent:28,duration:1.3,stagger:.08,clearProps:'filter'},'-=1.8')
+  .from('.sub',{opacity:0,filter:'blur(10px)',y:22,duration:1.1,clearProps:'filter'},'-=1.1')
+  .from('.heroproof>*',{opacity:0,filter:'blur(8px)',y:14,duration:.9,stagger:.1,clearProps:'filter'},'-=.9')
+  .from('#dock',{y:-40,opacity:0,filter:'blur(10px)',duration:1,clearProps:'filter'},'-=1.1')
+  .from('.cue',{opacity:0,duration:.8},'-=.6')
+  .add(()=>loader.remove());
+setTimeout(()=>{ if(intro.progress()<1) intro.progress(1) },5000); // không để màn mở đầu kẹt khi tab chạy nền
+
+gsap.to('#bar',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:.3}});
+
+/* cảnh chuyển: chính vòng cung sáng ở màn Mở đầu phóng to, quét qua màn hình, đổi nền từ tối sang sáng, rồi hai dải sản phẩm hiện ra */
+let lit=false;
+const heroEl=$('#hero');
+const lanes=$$('.lane').map((l,i)=>{l.innerHTML+=l.innerHTML;return gsap.fromTo(l,{xPercent:i%2?-50:0},{xPercent:i%2?0:-50,ease:'none',duration:i%2?70:56,repeat:-1})});
+$$('.lane').forEach((l,i)=>{ // rê chuột vào hàng nào, hàng đó đứng lại
+  l.addEventListener('mouseenter',()=>gsap.to(lanes[i],{timeScale:0,duration:.5,overwrite:true}));
+  l.addEventListener('mouseleave',()=>gsap.to(lanes[i],{timeScale:1,duration:.9,overwrite:true}));
+});
+gsap.timeline({scrollTrigger:{trigger:heroEl,pin:true,scrub:.6,start:'top top',end:'+=230%',onUpdate:s=>{const l=s.progress>.42;if(l!==lit){lit=l;heroEl.classList.toggle('lit',l);requestAnimationFrame(spy)}}}})
+  .fromTo('.hero-in,.cue',{opacity:1,filter:'blur(0px)',y:0},{opacity:0,filter:'blur(12px)',y:-50,duration:.2,ease:'none',immediateRender:false},0)
+  .fromTo('#hero .arc',{scale:1,rotate:0},{scale:3.3,rotate:38,duration:.5,ease:'power2.in',immediateRender:false},.06)
+  .to('.arc .fill',{opacity:1,duration:.3,ease:'none'},.16)
+  .to('.haze',{opacity:0,duration:.2,ease:'none'},.2)
+  .set(heroEl,{backgroundColor:'#f3f6fb'},.52)
+  .to('#hero .arc',{opacity:0,duration:.08,ease:'none'},.53)
+  .fromTo('.whead',{opacity:0,y:30,filter:'blur(16px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.2},.45)
+  .fromTo('.lane',{opacity:0,scale:1.14,filter:'blur(20px)'},{opacity:1,scale:1,filter:'blur(0px)',duration:.26,stagger:.06},.5)
+  .to({},{duration:.14});
+
+/* web: trang trong khung trình duyệt tự cuộn theo tay lướt */
+gsap.to('.page',{yPercent:-46,ease:'none',scrollTrigger:{trigger:'.browser',start:'top 85%',end:'bottom 15%',scrub:.6}});
+/* studio: đèn softbox bật dần */
+gsap.fromTo('.spot',{opacity:0,scaleY:.5},{opacity:1,scaleY:1,ease:'none',scrollTrigger:{trigger:'#studio',start:'top 80%',end:'top 15%',scrub:.6}});
+
+/* chữ lớn: từng từ hiện từ mờ sang nét */
+$$('[data-blur]').forEach(el=>{
+  gsap.from(split(el),{opacity:0,filter:BLUR,yPercent:30,duration:1.2,ease:EASE,stagger:.07,clearProps:'filter',scrollTrigger:{trigger:el,start:'top 88%'}});
+});
+/* khối nội dung: nổi lên nhẹ, hết mờ */
+gsap.set('[data-rise]',{opacity:0,y:34,filter:'blur(10px)'});
+ScrollTrigger.batch('[data-rise]',{start:'top 92%',once:true,onEnter:b=>gsap.to(b,{opacity:1,y:0,filter:'blur(0px)',duration:1.2,ease:EASE,stagger:.1,overwrite:true,clearProps:'filter'})});
+
+/* giới thiệu: đoạn văn rõ dần theo tay lướt */
+$$('.say').forEach(p=>gsap.fromTo(split(p),{opacity:.14,filter:'blur(5px)'},{opacity:1,filter:'blur(0px)',stagger:.1,ease:'none',scrollTrigger:{trigger:p,start:'top 98%',end:'top 62%',scrub:.4}}));
+/* con số: nhảy số kiểu đồng hồ rồi dừng ở kết quả */
+$$('[data-count]').forEach((el,k)=>{
+  const to=el.dataset.count, suf=el.dataset.suf||'', seq=[];
+  for(let r=0;r<2;r++) for(let d=0;d<10;d++) seq.push(d);
+  if(to==='?') seq.push('?'); else for(let d=0;d<=+to;d++) seq.push(d);
+  el.classList.add('roll'); if(to==='?') el.classList.add('q');
+  el.innerHTML='<span class="col">'+seq.map(d=>'<i>'+d+'</i>').join('')+'</span>'+suf;
+  gsap.fromTo($('.col',el),{yPercent:0},{yPercent:-100*(seq.length-1)/seq.length,duration:reduce?0:2+k*.35,ease:'power4.out',scrollTrigger:{trigger:el,start:'top 92%'}});
+});
+
+/* đoạn dẫn chuyện: quầng sáng lớn dần phía sau câu chữ */
+$$('.bridge').forEach(b=>gsap.fromTo($('.orb',b),{scale:.45,opacity:0},{scale:1.15,opacity:1,ease:'none',scrollTrigger:{trigger:b,start:'top bottom',end:'center center',scrub:.6}}));
+
+/* poster: trôi lệch tốc độ */
+$$('[data-par]').forEach(f=>gsap.fromTo(f,{y:90},{y:+f.dataset.par,ease:'none',scrollTrigger:{trigger:'.posters',start:'top bottom',end:'bottom top',scrub:.8}}));
+
+/* video: tấm kính mở rộng ra toàn màn */
+gsap.set('.types div',{opacity:0,y:24,filter:'blur(8px)'});
+gsap.timeline({scrollTrigger:{trigger:'#video',pin:true,scrub:.7,start:'top top',end:'+=160%'}})
+  .fromTo('.reel',{clipPath:()=>innerWidth<=760?'inset(36% 10% 30% 10% round 20px)':'inset(34% 30% 26% 30% round 26px)'},{clipPath:'inset(0% 0% 0% 0% round 0px)',ease:'power2.inOut',duration:1,immediateRender:true})
+  .to('.reel .big',{opacity:.3,scale:1.12,duration:1},0)
+  .fromTo('.vids',{scale:.82},{scale:1,duration:1,ease:'power2.inOut'},0)
+  .to('.types div',{opacity:1,y:0,filter:'blur(0px)',stagger:.15,duration:.4},.9);
+
+/* tấm nền trắng / xanh: mở từ thẻ bo góc ra tràn màn */
+$$('.panel').forEach(p=>gsap.fromTo(p,{clipPath:'inset(0% 7% 0% 7% round 64px)'},{clipPath:'inset(0% 0% 0% 0% round 0px)',ease:'none',scrollTrigger:{trigger:p,start:'top bottom',end:'top 20%',scrub:true}}));
+
+/* e-commerce: lướt ngang */
+const track=$('.track'), dist=()=>Math.max(0,track.scrollWidth-innerWidth);
+gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#ecom',pin:true,scrub:.7,start:'top top',end:()=>'+='+dist(),invalidateOnRefresh:true,
+  onUpdate:s=>$('#ec').textContent=String(Math.min(7,1+Math.floor(s.progress*6.999))).padStart(2,'0')}});
+
+/* AI: tia sáng chạy dọc quy trình */
+gsap.to('.flow .rail i',{scaleX:1,ease:'none',scrollTrigger:{trigger:'.flow',start:'top 78%',end:'top 32%',scrub:.6}});
+/* nhìn nhanh: vạch sáng kéo xuống */
+gsap.to('.tl .v i',{scaleY:1,ease:'none',scrollTrigger:{trigger:'.tl',start:'top 72%',end:'bottom 60%',scrub:.6}});
+/* liên hệ: vòng cung sáng dâng lên */
+gsap.fromTo('.arc.b',{yPercent:9,opacity:.3},{yPercent:0,opacity:1,ease:'none',scrollTrigger:{trigger:'#contact',start:'top bottom',end:'bottom bottom',scrub:.6}});
+
+if(fine){
+  /* quầng sáng đi theo chuột */
+  const g=$('.glow'), gx=gsap.quickTo(g,'x',{duration:.9,ease:'power3'}), gy=gsap.quickTo(g,'y',{duration:.9,ease:'power3'});
+  addEventListener('mousemove',e=>{gx(e.clientX);gy(e.clientY);g.classList.add('show')});
+  document.addEventListener('mouseleave',()=>g.classList.remove('show'));
+  /* thẻ work: vệt sáng theo chuột, nghiêng rất nhẹ */
+  $$('.ph').forEach(el=>{
+    el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+      el.style.setProperty('--mx',px*100+'%');el.style.setProperty('--my',py*100+'%');
+      gsap.to(el,{rotateY:(px-.5)*7,rotateX:-(py-.5)*7,y:-6,transformPerspective:1000,duration:.6,ease:EASE,overwrite:'auto'})});
+    el.addEventListener('mouseleave',()=>gsap.to(el,{rotateX:0,rotateY:0,y:0,duration:1,ease:EASE,overwrite:'auto'}));
+  });
+  /* nút email hút nhẹ theo chuột */
+  const mail=$('.mail');
+  mail.addEventListener('mousemove',e=>{const r=mail.getBoundingClientRect();gsap.to(mail,{x:(e.clientX-r.left-r.width/2)*.2,y:(e.clientY-r.top-r.height/2)*.3,duration:.5,ease:EASE})});
+  mail.addEventListener('mouseleave',()=>gsap.to(mail,{x:0,y:0,duration:.9,ease:EASE}));
+}
+
+/* thanh chọn nội dung */
+const links=$$('#dock a'), pill=$('#pill'), secs=links.map(a=>$('#'+a.dataset.go)), lights=$$('[data-light]');
+const box=el=>el.parentElement.classList.contains('pin-spacer')?el.parentElement:el;
+let cur=-1;
+function setActive(i,force){
+  if(i===cur&&!force)return; cur=i;
+  links.forEach((a,k)=>a.classList.toggle('on',k===i));
+  const a=links[i]; pill.style.width=a.offsetWidth+'px'; pill.style.transform='translateX('+a.offsetLeft+'px)';
+  const bx=$('#dock .in'); bx.scrollTo({left:a.offsetLeft-(bx.clientWidth-a.offsetWidth)/2,behavior:'smooth'});
+}
+function lead(s){ // chương bắt đầu từ đoạn dẫn chuyện đứng trước nó
+  let p=box(s).previousElementSibling;
+  while(p&&p.classList.contains('brandwrap')) p=p.previousElementSibling;
+  return p&&p.classList.contains('bridge')?p:box(s);
+}
+function spy(){
+  let i=0; const mid=innerHeight*.5;
+  secs.forEach((s,k)=>{ if(s.id==='work'?lit:lead(s).getBoundingClientRect().top<=mid) i=k; });
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4) i=secs.length-1;
+  setActive(i);
+  document.body.classList.toggle('onlight',lights.some(el=>{const r=box(el).getBoundingClientRect();return (el.id!=='hero'||lit)&&r.top<=44&&r.bottom>=44})); // logo đổi màu trên nền sáng
+}
+let tick=false;
+addEventListener('scroll',()=>{ if(!tick){tick=true;requestAnimationFrame(()=>{spy();tick=false})} },{passive:true});
+function topOf(sec){ const st=ScrollTrigger.getAll().find(t=>t.pin===(sec.id==='work'?heroEl:sec)); if(st&&sec.id==='work') return st.start+(st.end-st.start)*.95; // tới thẳng lúc hai dải sản phẩm đã hiện
+  return st?st.start:sec.getBoundingClientRect().top+scrollY; }
+$$('[data-go]').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  const y=topOf($('#'+a.dataset.go)), d=Math.abs(y-scrollY);
+  gsap.killTweensOf(window); gsap.to(window,{scrollTo:{y,autoKill:true},duration:reduce?0:Math.min(1.8,.7+d/6000),ease:'power3.inOut'});
+}));
+
+/* đổi ngôn ngữ */
+$$('.lang button').forEach(b=>b.addEventListener('click',()=>{
+  document.documentElement.dataset.lang=b.dataset.l; document.documentElement.lang=b.dataset.l;
+  $$('.lang button').forEach(x=>x.classList.toggle('on',x===b));
+  ScrollTrigger.refresh(); setActive(Math.max(cur,0),true);
+}));
+
+const settle=()=>{ScrollTrigger.sort();ScrollTrigger.refresh();ScrollTrigger.sort();ScrollTrigger.refresh();spy();setActive(Math.max(cur,0),true)};
+addEventListener('load',settle);
+addEventListener('resize',()=>setActive(Math.max(cur,0),true));
+document.fonts&&document.fonts.ready.then(settle);
+spy();
+})();
+</script>
+<script>
+/* sản phẩm: mỗi dự án là một nhóm ảnh [mã, rộng, cao]; ảnh ở assets/work/s (nhỏ) và /l (lớn) */
+{
+const CASES={"bf": {"t": "Black Friday 2025", "vi": "Một bộ hình cho cả chiến dịch: banner trang chủ, ảnh bìa và thumbnail từng sản phẩm, chung tông đen vàng.", "en": "One visual set for the whole campaign: home banners, cover and product thumbnails in a shared black and gold tone.", "i": [[233, 933, 1400], [234, 933, 1400], [236, 933, 1400], [235, 1200, 518], [237, 1200, 1200], [238, 1200, 1200], [239, 1200, 1200], [240, 1200, 1200], [241, 1200, 1200], [243, 1200, 1200], [244, 1200, 1200], [246, 1200, 1200], [248, 1200, 1200], [250, 1200, 1200], [259, 1200, 1200], [261, 1200, 1200], [265, 1200, 1200], [266, 1200, 1200], [267, 1200, 1200], [269, 1200, 1200]]}, "clara": {"t": "Clara Lens", "vi": "Nền biển và bệ đá dùng xuyên suốt, từ lens màu, lens trong suốt đến nước ngâm và nhỏ mắt.", "en": "A sea and stone setting carried across coloured lenses, clear lenses, solutions and eye drops.", "i": [[282, 1200, 1200], [285, 1200, 1200], [290, 1200, 1200], [299, 1200, 1200], [303, 1200, 1200], [304, 1200, 1200], [305, 1200, 1200], [286, 1200, 1200], [287, 1200, 1200], [307, 1200, 1200], [308, 1200, 1200], [311, 1200, 1200], [315, 1200, 1200], [316, 1200, 1200]]}, "info": {"t": "Infographic lens trong suốt", "vi": "Biến thông số kỹ thuật thành hình dễ hiểu: độ ẩm, độ thoáng khí, chống tia UV, độ mỏng.", "en": "Technical specs turned into clear pictures: moisture, oxygen flow, UV protection, thinness.", "i": [[318, 1400, 1400], [319, 1400, 1400], [320, 1400, 1400], [321, 1400, 1400], [322, 1400, 1400], [323, 1400, 1400], [330, 1400, 1400], [335, 1400, 1400], [337, 1400, 1400], [394, 1400, 1400], [392, 1400, 1400]]}, "mau": {"t": "Thẻ màu lens", "vi": "Một layout chung, mỗi màu lens một tông riêng, để khách so sánh màu ngay trên sàn.", "en": "One shared layout with a tone for each lens colour, so shoppers can compare at a glance.", "i": [[324, 1200, 1200], [325, 1200, 1200], [326, 1200, 1200], [327, 1200, 1200], [328, 1200, 1200], [329, 1200, 1200], [360, 1400, 1400], [361, 1400, 1400], [362, 1400, 1400]]}, "care": {"t": "Thumbnail sản phẩm", "vi": "Thumbnail cho nhóm chăm sóc mắt, ưu tiên công dụng và thông số dễ đọc trên điện thoại.", "en": "Eye-care thumbnails that put benefits and specs first, readable on a phone.", "i": [[60, 1200, 1200], [61, 1200, 1200], [221, 1400, 1400], [229, 1400, 1400], [116, 1200, 1200], [126, 1164, 1400], [165, 1200, 1200]]}, "banner": {"t": "Banner sàn", "vi": "Banner khuyến mãi, voucher và ảnh bìa gian hàng.", "en": "Promotion banners, vouchers and shop covers.", "i": [[2, 1200, 1200], [7, 1200, 1200], [11, 1200, 700], [12, 1200, 1183], [89, 1400, 938], [195, 1200, 500], [201, 1200, 518]]}, "gong": {"t": "Campaign gọng kính", "vi": "Bài đăng giới thiệu gọng kính trong đợt Black Friday.", "en": "Eyewear posts for the Black Friday campaign.", "i": [[35, 1200, 1200], [43, 1200, 1200], [46, 1200, 1200]]}, "poster": {"t": "Poster & Banner", "vi": "Poster theo mùa và theo chương trình.", "en": "Seasonal and promotional posters.", "i": [[17, 1050, 1400], [16, 1200, 1400], [9, 1050, 1400], [5, 1050, 1400], [13, 1120, 1400], [110, 1120, 1400], [70, 933, 1400], [90, 1400, 733]]}};
+const q=(s,c=document)=>c.querySelector(s), gal=q('#gal'), big=q('#big'), stage=q('.s',big);
+let list=[],at=0,name='';
+const mk=(t,o)=>Object.assign(document.createElement(t),o);
+function openCase(k){
+  const c=CASES[k], en=document.documentElement.dataset.lang==='en';
+  name=c.t; list=c.i; q('#gt').textContent=c.t; q('.d',gal).textContent=en?c.en:c.vi; q('#gn').textContent=c.i.length+(en?' images':' hình');
+  q('.gg',gal).replaceChildren(...c.i.map(([n,w,h],i)=>{const b=mk('button',{onclick:()=>openBig(i)});b.setAttribute('aria-label',c.t+' '+(i+1));b.append(mk('img',{loading:'lazy',width:w,height:h,alt:'',src:'assets/work/s/'+n+'.webp'}));return b}));
+  gal.showModal(); gal.scrollTop=0;
+}
+function openBig(i){
+  at=(i+list.length)%list.length; const [n,w,h]=list[at];
+  stage.replaceChildren(mk('img',{width:w,height:h,alt:name+' '+(at+1),src:'assets/work/l/'+n+'.webp',style:'width:auto;height:auto'}));
+  q('.b span',big).textContent=(at+1)+' / '+list.length; nav(true); if(!big.open) big.showModal();
+}
+function nav(on){big.querySelectorAll('[data-step],.b>span').forEach(e=>e.hidden=!on)}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-case]'), v=e.target.closest('[data-video]');
+  if(s){openCase(s.dataset.case); if(s.dataset.id) openBig(list.findIndex(x=>x[0]==s.dataset.id))}
+  if(v){const f='assets/video/'+v.dataset.video; const m=mk('video',{src:f+'.mp4',poster:f+'.jpg',controls:true,playsInline:true,loop:true}); stage.replaceChildren(m); nav(false); big.showModal(); m.play().catch(()=>{})}
+});
+q('.x',gal).onclick=()=>gal.close(); q('[data-close]',big).onclick=()=>big.close();
+big.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>openBig(at+ +b.dataset.step));
+big.addEventListener('close',()=>{if(!big.open)stage.replaceChildren()});
+big.addEventListener('keydown',e=>{if(q('img',stage)){if(e.key==='ArrowLeft')openBig(at-1);if(e.key==='ArrowRight')openBig(at+1)}});
+/* video trong trang: chỉ chạy khi đang nhìn thấy, không tiếng */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.2});
+  document.querySelectorAll('.vids video').forEach(v=>io.observe(v));
+}
+}
+</script>
+</body>
+</html>
