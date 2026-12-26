@@ -396,8 +396,8 @@ void main(){
       // thẻ lên từ 78% tới 20% màn hình: cầu to dần, viền sáng xuống tới khoảng 80% chiều cao màn
       const d=cau.offsetWidth,rong=Math.max(1,(H*.8-cau.offsetTop)/d);
       cau.style.scale=1+(rong-1)*em((.78-tren)/.58);
-      // hàng thẻ lên tới 42% màn hình thì biên cầu bắt đầu nhoè, mềm dần thành quầng sáng khi trang Giới thiệu lên; cuộn ngược thì sắc lại
-      const nhoe=Math.round(em((.42-tren)/.5)*Math.max(W,H)*.055*2)/2,loc=nhoe?`blur(${nhoe}px)`:'';if(cau.style.filter!==loc)cau.style.filter=loc;
+      // hàng thẻ vừa ló lên (86% màn hình) thì biên cầu bắt đầu nhoè, mềm dần thành quầng sáng khi trang Giới thiệu lên; cuộn ngược thì sắc lại
+      const nhoe=Math.round(em((.86-tren)/.7)*Math.max(W,H)*.055*2)/2,loc=nhoe?`blur(${nhoe}px)`:'';if(cau.style.filter!==loc)cau.style.filter=loc;
       gioi.style.setProperty('--bo',Math.min(64,Math.max(28,W*.04))*kep((gt*H-cao)/(H*.35))+'px');
     }
     const a=em((T-.5)/.3);
