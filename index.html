@@ -60,9 +60,6 @@ h3{font-weight:600;letter-spacing:-.025em;font-size:clamp(1.3rem,2vw,2.3rem);lin
 .cau i{position:absolute;inset:0;border-radius:50%;will-change:transform;animation:troi 9s ease-in-out -2s infinite alternate;
   background:radial-gradient(circle at 28% 72%,rgba(20,86,255,.22),transparent 55%);
   box-shadow:inset 9vmax -9vmax 14vmax -5vmax rgba(20,86,255,.9),inset 2.2vmax -2.2vmax 4.5vmax -1vmax rgba(120,185,255,.85),inset .5vmax -.5vmax 1.2vmax 0 rgba(235,245,255,.8),0 0 9vmax rgba(20,86,255,.3)}
-/* quầng sáng mờ phía trên, sáng tối luân phiên với quả cầu (độ sáng: JS nhapNhay) */
-.mo{position:absolute;z-index:-3;border-radius:50%;opacity:0;will-change:opacity}
-.m2{width:62vmax;height:46vmax;left:2vmax;top:-22vmax;background:radial-gradient(closest-side,rgba(74,128,236,.42),rgba(34,78,190,.2) 42%,rgba(20,50,130,.07) 72%,transparent)}
 @keyframes troi{from{transform:translate(1.6vmax,-1.6vmax) rotate(-30deg)}to{transform:translate(-1.8vmax,.2vmax) rotate(16deg)}}
 @keyframes no{from{transform:scale(.86) rotate(-14deg);opacity:0}}
 .kinh-an{visibility:hidden}
@@ -191,7 +188,7 @@ footer{padding:28px var(--pad) 40px;display:flex;justify-content:space-between;g
   <div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-l="vi" class="on" aria-pressed="true">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
 </header>
 <a id="pf" href="#mo-dau" tabindex="-1" aria-label="Portfolio"><span class="nen"></span><svg aria-hidden="true"><defs><clipPath id="cB"><rect/></clipPath><linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="80" y1="72" x2="1500" y2="1042"><stop stop-color="#8fbcff"/><stop offset=".5" stop-color="#3f7bff"/><stop offset="1" stop-color="#1f4dff"/></linearGradient><linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="-90" y1="-200" x2="90" y2="200"><stop stop-color="#b9d8ff"/><stop offset="1" stop-color="#2f66ff"/></linearGradient></defs><g clip-path="url(#cB)" class="lg"></g><path class="sao" d="M0-207C9-62 46-10 146 0 46 10 9 62 0 208-9 62-46 10-144 0-46-10-9-62 0-207Z"/></svg></a>
-<div id="anh-sang" aria-hidden="true"><div class="mo m2"></div><div class="cau"><i></i></div><div class="hat"></div></div>
+<div id="anh-sang" aria-hidden="true"><div class="cau"><i></i></div><div class="hat"></div></div>
 <div id="khoi" aria-hidden="true"></div>
 <div id="dock">
   <nav id="menu" aria-label="Menu"><a href="#mo-dau" class="dt on"><span class="vi">Mở đầu</span><span class="en">Intro</span></a><a href="#gioi-thieu" class="dt"><span class="vi">Giới thiệu</span><span class="en">About</span></a><a href="#lien-he" class="dt"><span class="vi">Liên hệ</span><span class="en">Contact</span></a></nav>
@@ -267,6 +264,9 @@ footer{padding:28px var(--pad) 40px;display:flex;justify-content:space-between;g
   function doDac(){
     const r=h1.getBoundingClientRect(),s0=san.getBoundingClientRect(),nho=innerWidth<=900,S=r.width/2588,cao=nho?34:42,k=cao/970,w=1565*k,tx=nho?10:parseFloat(getComputedStyle($('#top')).paddingLeft),ty=(khoi.offsetHeight-cao)/2;
     g={S,x:r.left-80*S,y:r.top-s0.top-72*S,ghim:Math.max(1,$('#mo-dau').offsetHeight-san.offsetHeight),ho:theTop.getBoundingClientRect().top-s0.top-luot[2].offsetTop-luot[2].offsetHeight,k,lx:tx-80*k,ly:ty-72*k,tx,ty,w,cao};
+    // đáy quả cầu luôn cách dòng chữ bên phải tối thiểu 30px, kể cả khi cửa sổ thấp
+    const pg=$('.san .row p'),tren=pg.offsetTop+(pg.offsetParent===san?0:pg.offsetParent.offsetTop);
+    cau.style.setProperty('--day',Math.min(innerHeight*(nho?.5:.38),tren-30-Math.max(innerWidth,innerHeight)*.002)+'px');
     nen.style.cssText=`transform:translate(${tx}px,${ty}px);width:${w}px;height:${cao}px`;
     nghe.setAttribute('transform',`translate(${g.lx} ${g.ly}) scale(${k})`);
     veLogo(scrollY,0);
@@ -375,16 +375,15 @@ void main(){
         gl.uniform4f(U.uO,q.l,Y0,q.w,CAO);gl.uniform4f(U.uA,q.u/W,(q.u+q.w*TL)/W,0,0);gl.uniform4f(U.uV,x,y+(1-e)*36,k,0);gl.uniform1f(U.uM,m*e);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)})}
     }
   })();
-  // Nhịp sáng nền của trang đầu: quả cầu bừng nhẹ mỗi 7 giây, hai quầng mờ sáng tối so le nhau. Bắt đầu cuộn thì tắt dần.
-  const VONG=7,quang=[$('.m2')];
+  // Nhịp sáng nền của trang đầu: quả cầu bừng nhẹ mỗi 7 giây. Bắt đầu cuộn thì tắt dần.
+  const VONG=7;
   let tg=0;
   function nhapNhay(dt){
-    if(still){quang.forEach(e=>e.style.opacity=.4);return}
-    const con=1-kep(scrollY/(innerHeight*.5));if(con<=0&&quang[0].style.opacity==='0')return;
+    if(still)return;
+    const con=1-kep(scrollY/(innerHeight*.5));if(con<=0&&cau.style.opacity==='1')return;
     tg+=dt;const t=tg-3.4,u=((t%VONG)+VONG)%VONG,vao=em((tg-1.2)/2),
       bung=em(u/.9)*(1-em((u-.9)/3)),lung=.5+.5*Math.sin(tg*2.3)*Math.sin(tg*.9+1);
     cau.style.opacity=tg<3.4?'':1-con*em((tg-3.4)/1.2)*(.3*(1-bung)*(.55+.45*(1-lung)));
-    quang[0].style.opacity=con*vao*(.3+.6*(.5+.5*Math.sin(tg*1.25+2.6)));
   }
   function moDan(){
     if(!g||still)return;
